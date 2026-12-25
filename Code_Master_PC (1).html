@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code Master</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121e31;--line:#263750;--blue:#2878f0;--text:#e8f0ff;--muted:#9fb0c8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px Arial,sans-serif}
+header{padding:18px 22px;background:#142b50;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px}
+.logo{width:44px;height:44px;border-radius:12px;background:#24508a;display:grid;place-items:center;font-size:25px}
+h1{font-size:21px;margin:0}header p{margin:4px 0 0;color:#b9cce8;font-size:12px}
+main{max-width:1100px;margin:22px auto;padding:0 16px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0}
+.bar{padding:11px 13px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);gap:10px}
+select,button{background:#1b2a40;color:var(--text);border:1px solid #38506f;border-radius:8px;padding:9px 12px}
+button{cursor:pointer}button.primary{background:var(--blue);border-color:var(--blue);font-weight:bold}
+textarea{display:block;width:100%;height:390px;resize:vertical;background:#09111e;color:#dceaff;border:0;outline:0;padding:16px;font:13px/1.6 Consolas,monospace;tab-size:2}
+.actions{display:flex;gap:8px;padding:11px;flex-wrap:wrap;border-top:1px solid var(--line)}
+iframe{width:100%;height:390px;background:white;border:0;display:block}
+#output{padding:12px;color:var(--muted);font:13px/1.5 Consolas,monospace;white-space:pre-wrap;min-height:52px}
+.note{grid-column:1/-1;color:var(--muted);font-size:12px;line-height:1.5}
+@media(max-width:760px){main{grid-template-columns:1fr}textarea,iframe{height:300px}.note{grid-column:auto}}
+</style>
+</head>
+<body>
+<header><div class="logo">⌘</div><div><h1>Code Master</h1><p>Code. Run. Create.</p></div></header>
+<main>
+<section class="panel">
+ <div class="bar"><strong>Code Editor</strong><select id="language"><option value="html">HTML</option><option value="css">CSS</option><option value="javascript">JavaScript</option><option value="python">Python</option></select></div>
+ <textarea id="editor" spellcheck="false"><h1>Hello, World!</h1>
+<p>Welcome to Code Master.</p>
+<button onclick="document.getElementById('message').textContent='It works!'">Click Me</button>
+<p id="message"></p>
+<style>
+body { font-family: Arial; padding: 20px; }
+h1 { color: #2563eb; }
+button { padding: 10px; }
+</style></textarea>
+ <div class="actions"><button class="primary" id="run">▶ Run Code</button><button id="clear">Clear</button><button id="save">Save Code</button></div>
+</section>
+<section class="panel">
+ <div class="bar"><strong>Live Preview</strong><span id="status" style="color:#9fb0c8;font-size:12px">Ready</span></div>
+ <iframe id="preview" title="Code preview" sandbox="allow-scripts"></iframe>
+ <div class="bar"><strong>Output / Console</strong></div><div id="output">Ready. Write code and press Run Code.</div>
+</section>
+<div class="note">Code Master PC prototype. HTML, CSS and JavaScript can run in the preview. Python code can be edited and saved here, but running Python requires a separate Python runtime. This is a browser-based PC version, not yet an Android Play Store package.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const samples={
+ html:`<h1>Hello, World!</h1>\n<p>Welcome to Code Master.</p>\n<button onclick="document.getElementById('message').textContent='It works!'">Click Me</button>\n<p id="message"></p>\n<style>body{font-family:Arial;padding:20px}h1{color:#2563eb}</style>`,
+ css:`body { font-family: Arial; padding: 25px; background: #eef4ff; }\nh1 { color: #2563eb; }\np { font-size: 18px; }`,
+ javascript:`document.body.innerHTML = "<h1>Hello from JavaScript!</h1>";\nconsole.log("JavaScript is running!");`,
+ python:`print("Hello from Code Master!")\nprint("Python editor ready.")`
+};
+const filenames={html:"index.html",css:"style.css",javascript:"script.js",python:"main.py"};
+$("language").addEventListener("change",()=>{let l=$("language").value;$("editor").value=samples[l];$("status").textContent="Ready";});
+$("run").addEventListener("click",()=>{
+ let l=$("language").value,c=$("editor").value;
+ if(l==="python"){$("output").textContent="Python cannot run in this browser-only version. Install Python separately to execute .py files."; $("status").textContent="Python runtime needed";return;}
+ if(l==="html")$("preview").srcdoc=c;
+ else if(l==="css")$("preview").srcdoc="<html><head><style>"+c.replace(/<\/style/gi,"")+"</style></head><body><h1>CSS Preview</h1><p>Your CSS is applied here.</p></body></html>";
+ else $("preview").srcdoc="<html><body><script>"+c.replace(/<\/script/gi,"<\\/script")+"<\/script></body></html>";
+ $("output").textContent="Preview updated. JavaScript console output is not captured in this basic version.";
+ $("status").textContent="Finished";
+});
+$("clear").addEventListener("click",()=>{$("editor").value="";$("output").textContent="Editor cleared.";$("status").textContent="Ready";});
+$("save").addEventListener("click",()=>{
+ let l=$("language").value,b=new Blob([$("editor").value],{type:"text/plain;charset=utf-8"}),u=URL.createObjectURL(b),a=document.createElement("a");
+ a.href=u;a.download=filenames[l];a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);$("status").textContent="Download started";
+});
+$("run").click();
+</script>
+</body>
+</html>
